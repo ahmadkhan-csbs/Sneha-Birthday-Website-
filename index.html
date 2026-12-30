@@ -500,13 +500,14 @@ Soch rahi hu chali jau.
 </section>
 <!-- ================= MUSIC BUTTON ================= -->
 
-<button id="musicBtn" class="music-btn" title="Play / Pause Music">
+<button id="musicBtn" class="music-btn" type="button" title="Play music" aria-label="Play music">
     🎵
 </button>
 
 <!-- Hidden Audio -->
-<audio id="bgMusic" preload="auto">
+<audio id="bgMusic" loop preload="none">
     <source src="music.m4a" type="audio/mp4">
+    <source src="music.mp3" type="audio/mpeg">
 </audio>
 
 <!-- ================= EXTRA EFFECTS ================= -->
@@ -565,18 +566,6 @@ Soch rahi hu chali jau.
 
 </footer>
 
-<!-- ================= BACKGROUND MUSIC ================= -->
-
-<audio id="bgMusic" loop>
-    <source src="music.mp3" type="audio/mpeg">
-    Your browser does not support audio.
-</audio>
-
-<!-- Floating Music Button -->
-
-<button id="musicBtn" class="music-btn">
-    🎵
-</button>
 <!-- ================= JAVASCRIPT ================= -->
 
 

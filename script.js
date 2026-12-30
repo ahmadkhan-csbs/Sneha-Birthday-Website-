@@ -8,7 +8,7 @@ const surpriseSection = document.getElementById("surpriseSection");
 const musicBtn = document.getElementById("musicBtn");
 const bgMusic = document.getElementById("bgMusic");
 
-let musicPlaying = false;
+
 
 
 // ==========================================
@@ -55,58 +55,37 @@ surpriseBtn.addEventListener("click",()=>{
 // MUSIC
 // ==========================================
 
-function playMusic(){
-
-    bgMusic.play();
-
-    musicPlaying=true;
-
-    musicBtn.innerHTML="⏸";
-
+function syncMusicButton() {
+    const playing = !bgMusic.paused && !bgMusic.ended;
+    musicBtn.textContent = playing ? "⏸" : "🎵";
+    musicBtn.classList.toggle("playing", playing);
+    musicBtn.title = playing ? "Pause music" : "Play music";
+    musicBtn.setAttribute("aria-label", musicBtn.title);
 }
 
-function pauseMusic(){
-
-    bgMusic.pause();
-
-    musicPlaying=false;
-
-    musicBtn.innerHTML="🎵";
-
+async function playMusic() {
+    try {
+        await bgMusic.play();
+    } catch {
+        syncMusicButton();
+        if (bgMusic.paused) {
+            musicBtn.title = "Playback unavailable. Try again";
+            musicBtn.setAttribute("aria-label", musicBtn.title);
+        }
+    }
 }
 
-musicBtn.addEventListener("click",()=>{
-
-    if(musicPlaying){
-
-        pauseMusic();
-
-    }
-
-    else{
-
-        playMusic();
-
-    }
-
+for (const event of ["play", "pause", "ended", "error"]) {
+    bgMusic.addEventListener(event, syncMusicButton);
+}
+musicBtn.addEventListener("click", () => {
+    if (bgMusic.paused) playMusic();
+    else bgMusic.pause();
 });
 
-
-// ==========================================
-// OPTIONAL
-// AUTO PLAY AFTER BUTTON
-// ==========================================
-
-surpriseBtn.addEventListener("click",()=>{
-
-    if(!musicPlaying){
-
-        playMusic();
-
-    }
-
-});
-
+surpriseBtn.addEventListener("click", () => {
+    if (bgMusic.paused) playMusic();
+}, { once: true });
 
 // ==========================================
 // BUTTON GLOW EFFECT
@@ -481,75 +460,6 @@ surpriseBtn.addEventListener("click",()=>{
     createHeartExplosion();
 
     sparkleBurst();
-
     startHeartRain();
-
     startRoseRain();
-
-});
-
-// ================= MUSIC =================
-
-const music = document.getElementById("bgMusic");
-
-let isPlaying = false;
-
-// Music Button
-musicBtn.addEventListener("click", () => {
-
-    if (isPlaying) {
-
-        music.pause();
-        musicBtn.innerHTML = "🎵";
-        musicBtn.classList.remove("playing");
-
-    } else {
-
-        music.play();
-        musicBtn.innerHTML = "⏸";
-        musicBtn.classList.add("playing");
-
-    }
-
-    isPlaying = !isPlaying;
-
-});
-
-// Surprise Button
-surpriseBtn.addEventListener("click", () => {
-
-    // Music Start
-    if (!isPlaying) {
-
-        music.play();
-        musicBtn.innerHTML = "⏸";
-        musicBtn.classList.add("playing");
-        isPlaying = true;
-
-    }
-
-    // Show Surprise
-    document.getElementById("surpriseSection").classList.remove("hidden");
-    document.getElementById("surpriseSection").scrollIntoView({
-        behavior: "smooth"
-    });
-
-});
-// ================= Surprise Button =================
-
-
-surpriseBtn.addEventListener("click", () => {
-
-    if (!isPlaying) {
-
-        music.play();
-
-        musicBtn.innerHTML = "⏸";
-
-        musicBtn.classList.add("playing");
-
-        isPlaying = true;
-
-    }
-
-});
+}, { once: true });
